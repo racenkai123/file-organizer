@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>File Organizer</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header>
+  <h1>File Organizer</h1>
+  <nav><a href="/">Home</a> <a href="/history">History</a></nav>
+</header>
+
+<div class="notes" th:if="${!notes.isEmpty()}">
+  <p th:each="n : ${notes}" th:text="${n}"></p>
+</div>
+
+<section>
+  <h2>Messy folders</h2>
+  <p class="hint">The folders full of loose files, like your Desktop and Downloads.</p>
+  <ul class="folders">
+    <li th:each="f, i : ${messy}">
+      <span th:text="${f}"></span>
+      <form method="post" action="/folders/remove">
+        <input type="hidden" name="list" value="messy">
+        <input type="hidden" name="index" th:value="${i.index}">
+        <button class="link">Remove</button>
+      </form>
+    </li>
+    <li class="empty" th:if="${messy.isEmpty()}">None yet.</li>
+  </ul>
+  <form method="post" action="/folders/add" class="add">
+    <input type="hidden" name="list" value="messy">
+    <input name="path" placeholder="Paste a folder path, like C:\Users\you\Downloads">
+    <button>Add</button>
+  </form>
+</section>
+
+<section>
+  <h2>Sort into</h2>
+  <p class="hint">Where your organized folders already live, like Documents.</p>
+  <ul class="folders">
+    <li th:each="f, i : ${destinations}">
+      <span th:text="${f}"></span>
+      <form method="post" action="/folders/remove">
+        <input type="hidden" name="list" value="destinations">
+        <input type="hidden" name="index" th:value="${i.index}">
+        <button class="link">Remove</button>
+      </form>
+    </li>
+    <li class="empty" th:if="${destinations.isEmpty()}">None yet.</li>
+  </ul>
+  <form method="post" action="/folders/add" class="add">
+    <input type="hidden" name="list" value="destinations">
+    <input name="path" placeholder="Paste a folder path, like C:\Users\you\Documents">
+    <button>Add</button>
+  </form>
+</section>
+
+<section>
+  <h2>Saved setups</h2>
+  <p class="hint">Save the folders above under a name, and load them again next time.</p>
+  <ul class="folders">
+    <li th:each="s : ${setups}">
+      <span><b th:text="${s.name}"></b>
+        <small class="hint" th:text="| ${s.messyFolders.size()} messy, ${s.destinationFolders.size()} to sort into|"></small></span>
+      <form method="post" th:action="@{/setups/{id}/load(id=${s.id})}">
+        <button>Load</button>
+      </form>
+      <form method="post" th:action="@{/setups/{id}/delete(id=${s.id})}" onsubmit="return confirm('Delete this saved setup? Your files aren\'t touched.')">
+        <button class="link">Delete</button>
+      </form>
+    </li>
+    <li class="empty" th:if="${setups.isEmpty()}">None saved yet.</li>
+  </ul>
+  <form method="post" action="/setups/save" class="add">
+    <input name="name" maxlength="60" placeholder="Name for these folders, like School laptop">
+    <button>Save current folders</button>
+  </form>
+</section>
+
+<section class="actions">
+  <form method="post" action="/sort">
+    <label>Look inside loose folders
+      <select name="depth">
+        <option th:each="d : ${#numbers.sequence(0, 5)}" th:value="${d}" th:text="${d == 0 ? 'no, move them whole' : d + ' level(s) deep'}" th:selected="${d == depth}"></option>
+      </select>
+    </label>
+    <button class="primary">Sort</button>
+  </form>
+  <form method="post" action="/undo-last" onsubmit="return confirm('Put back everything from the last sort?')">
+    <button>Undo last sort</button>
+  </form>
+</section>
+</body>
+</html>

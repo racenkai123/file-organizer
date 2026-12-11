@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Preview - File Organizer</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header>
+  <h1>Preview</h1>
+  <nav><a href="/">Home</a> <a href="/history">History</a></nav>
+</header>
+
+<div class="notes" th:if="${!notes.isEmpty()}">
+  <p th:each="n : ${notes}" th:text="${n}"></p>
+</div>
+
+<p th:text="${summary}"></p>
+<p class="hint" th:if="${!skipped.isEmpty()}" th:text="'Left alone: ' + ${#strings.listJoin(skipped, ', ')}"></p>
+
+<form method="post" action="/apply" onsubmit="return confirm('Move the ticked items?')">
+  <table>
+    <thead>
+      <tr><th>Move</th><th>Name</th><th>From</th><th>To</th><th>Confidence</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="r : ${matched}">
+        <td><input type="checkbox" th:name="|apply_${r.index}|" th:checked="${r.ticked}"></td>
+        <td th:text="${r.name}"></td>
+        <td th:text="${r.from}"></td>
+        <td>
+          <select th:name="|dest_${r.index}|">
+            <option th:each="o : ${r.options}" th:value="${o}" th:text="${o}" th:selected="${o == r.to}"></option>
+          </select>
+        </td>
+        <td><span th:class="|badge ${r.confidence}|" th:text="${r.confidence}"></span></td>
+        <td class="why" th:text="${r.why}"></td>
+      </tr>
+      <tr th:if="${matched.isEmpty()}"><td colspan="6" class="empty">Nothing matched an existing folder.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 th:text="|Needs a home (${homeless.size()})|"></h2>
+  <p class="hint">Type a folder path for any of these to move it there. A folder that doesn't exist yet gets created.</p>
+  <table>
+    <thead><tr><th>Name</th><th>From</th><th>Move to</th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${homeless}">
+        <td th:text="${r.name}"></td>
+        <td th:text="${r.from}"></td>
+        <td>
+          <input class="wide" th:name="|other_${r.index}|" th:list="|s_${r.index}|" placeholder="Leave empty to skip">
+          <datalist th:id="|s_${r.index}|">
+            <option th:each="o : ${r.options}" th:value="${o}"></option>
+          </datalist>
+        </td>
+      </tr>
+      <tr th:if="${homeless.isEmpty()}"><td colspan="3" class="empty">Everything found a folder.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="actions">
+    <button class="primary">Apply</button>
+  </div>
+</form>
+<form method="post" action="/cancel" class="actions">
+  <button>Cancel</button>
+</form>
+</body>
+</html>

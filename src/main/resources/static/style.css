@@ -1,0 +1,38 @@
+body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 16px 24px 48px; color: #222; background: #fafafa; }
+header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #ddd; margin-bottom: 16px; }
+h1 { font-size: 24px; margin: 8px 0 12px; }
+h2 { font-size: 17px; margin: 24px 0 6px; }
+nav a { margin-left: 16px; color: #2557a7; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.hint { color: #666; margin: 0 0 8px; font-size: 14px; }
+.notes { background: #fff8db; border: 1px solid #ecd98a; border-radius: 6px; padding: 8px 14px; }
+.notes p { margin: 4px 0; }
+ul.folders { list-style: none; padding: 0; margin: 0 0 8px; }
+ul.folders li { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 6px 10px; margin-bottom: 4px; }
+ul.folders li span { flex: 1; font-family: Consolas, monospace; font-size: 14px; }
+form { margin: 0; }
+form.add { display: flex; gap: 8px; }
+form.add input { flex: 1; }
+input, select, button { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid #bbb; border-radius: 5px; background: #fff; }
+input.wide { width: 100%; box-sizing: border-box; }
+button { cursor: pointer; }
+button:hover { background: #f0f0f0; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: #2557a7; color: #fff; border-color: #2557a7; }
+button.primary:hover { background: #1d4689; }
+button.link { border: none; background: none; color: #a33; padding: 0; }
+.actions { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
+.actions form { display: flex; gap: 12px; align-items: center; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+th { background: #f0f0f0; font-weight: 600; }
+td select { max-width: 340px; }
+td.why { color: #555; }
+td.empty, li.empty { color: #888; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.badge.high { background: #d9f2dc; color: #17652a; }
+.badge.medium { background: #fdf0cc; color: #7a5a00; }
+.badge.low { background: #eee; color: #555; }
+body.busy { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; }
+.spinner { width: 40px; height: 40px; border: 4px solid #ddd; border-top-color: #2557a7; border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

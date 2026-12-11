@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>History - File Organizer</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header>
+  <h1>History</h1>
+  <nav><a href="/">Home</a> <a href="/history">History</a></nav>
+</header>
+
+<div class="notes" th:if="${!notes.isEmpty()}">
+  <p th:each="n : ${notes}" th:text="${n}"></p>
+</div>
+
+<h2>Sorts</h2>
+<table>
+  <thead><tr><th>When</th><th>Sorted</th><th>Moved</th><th>Skipped / failed</th><th>Undone</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="s : ${sessions}">
+      <td th:text="${s.when}"></td>
+      <td th:text="${s.folders}"></td>
+      <td th:text="${s.moved}"></td>
+      <td th:text="${s.skippedOrFailed}"></td>
+      <td th:text="${s.undone}"></td>
+      <td>
+        <form method="post" action="/history/undo-sort" onsubmit="return confirm('Put back everything from this sort?')">
+          <input type="hidden" name="session" th:value="${s.id}">
+          <button th:disabled="${s.undone >= s.moved}">Undo this sort</button>
+        </form>
+      </td>
+    </tr>
+    <tr th:if="${sessions.isEmpty()}"><td colspan="6" class="empty">No sorts yet.</td></tr>
+  </tbody>
+</table>
+
+<h2>Find a file or folder</h2>
+<form method="get" action="/history" class="add">
+  <input name="q" th:value="${q}" placeholder="Type part of its name">
+  <button>Search</button>
+</form>
+<table th:if="${!q.isBlank()}">
+  <thead><tr><th>Name</th><th>When</th><th>Where it is</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="m : ${moves}">
+      <td th:text="${m.name}"></td>
+      <td th:text="${m.when}"></td>
+      <td th:text="${m.where}"></td>
+      <td>
+        <form method="post" action="/history/undo-move" th:if="${m.undoable}">
+          <input type="hidden" name="session" th:value="${m.session}">
+          <input type="hidden" name="id" th:value="${m.id}">
+          <input type="hidden" name="q" th:value="${q}">
+          <button>Undo this move</button>
+        </form>
+      </td>
+    </tr>
+    <tr th:if="${moves.isEmpty()}"><td colspan="4" class="empty">Nothing found.</td></tr>
+  </tbody>
+</table>
+</body>
+</html>
